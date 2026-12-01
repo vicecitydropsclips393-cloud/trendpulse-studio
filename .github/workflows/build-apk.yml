@@ -1,0 +1,49 @@
+# Builds the TrendPulse Studio APK in the cloud (free GitHub Actions) on every push and on "Run workflow".
+# The APK is attached to the "latest" release: open the repo's Releases page on the phone and tap the .apk.
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install Capacitor
+        run: npm install
+      - name: Create Android project
+        run: |
+          npx cap add android
+          npx capacitor-assets generate --android
+          npx cap sync android
+      - name: Build debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../TrendPulse-Studio.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TrendPulse-Studio
+          path: TrendPulse-Studio.apk
+      - name: Publish to the "latest" release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: TrendPulse Studio (latest)
+          body: Install on Android - download TrendPulse-Studio.apk and allow "install unknown apps" for your browser.
+          files: TrendPulse-Studio.apk
+          make_latest: true

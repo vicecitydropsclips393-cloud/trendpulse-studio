@@ -1,0 +1,14 @@
+{
+  "appId": "com.trendpulse.studio",
+  "appName": "TrendPulse Studio",
+  "webDir": "www",
+  "server": {
+    "url": "https://jarvis-vicecity.vercel.app/studio",
+    "allowNavigation": ["jarvis-vicecity.vercel.app", "*.supabase.co"]
+  },
+  "plugins": {
+    "CapacitorHttp": { "enabled": true },
+    "SplashScreen": { "launchShowDuration": 800, "backgroundColor": "#07070d" }
+  },
+  "android": { "backgroundColor": "#07070d" }
+}
